@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>当当时间当铺 · 橘猫老板的治愈小铺</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome v6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            shop: {
+              cream: '#FFF8F0',
+              warm: '#FEF3C7',
+              amber: '#F59E0B',
+              orange: '#F97316',
+              brown: '#92400E',
+              wood: '#78350F',
+            }
+          },
+          fontFamily: {
+            display: ['"Noto Serif SC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans SC"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'shop': '0 4px 24px -4px rgba(245, 158, 11, 0.18)',
+            'shop-lg': '0 8px 32px -8px rgba(249, 115, 22, 0.22)',
+            'inner-warm': 'inset 0 2px 8px rgba(146, 64, 14, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(251, 191, 36, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(249, 115, 22, 0.1) 0%, transparent 50%);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+      color: white;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .tab-btn:not(:disabled):not(.active):hover {
+      background: rgba(251, 191, 36, 0.25);
+      transform: translateY(-1px);
+    }
+    .tab-btn:not(:disabled):active {
+      transform: translateY(0) scale(0.98);
+    }
+    /* Tab 内容淡入淡出 */
+    .tab-panel {
+      display: none;
+      opacity: 0;
+    }
+    .tab-panel.is-visible {
+      display: block;
+    }
+    .tab-panel.fade-out {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel.fade-in {
+      opacity: 1;
+      animation: tabEnter 0.35s ease-out both;
+    }
+    /* 通用 PC 端按钮微交互 */
+    .btn-interactive {
+      transition: all 0.2s ease;
+    }
+    .btn-interactive:not(:disabled):hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
+    }
+    .btn-interactive:not(:disabled):active {
+      transform: translateY(0) scale(0.97);
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+    }
+    /* 卡片悬停 */
+    .card-interactive {
+      transition: all 0.2s ease;
+    }
+    .card-interactive:not(.disabled):hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.16);
+      border-color: #F97316;
+    }
+    .card-interactive:not(.disabled):active {
+      transform: translateY(-1px) scale(0.99);
+    }
+    .record-scroll::-webkit-scrollbar { width: 6px; }
+    .record-scroll::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 3px; }
+    .record-scroll::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 3px; }
+    /* 顶部 Q 版橘猫头像 · 复古圆形底 */
+    .cat-avatar-ring {
+      background: radial-gradient(circle at 35% 30%, #FDE68A 0%, #F59E0B 55%, #D97706 100%);
+      box-shadow:
+        0 4px 14px rgba(217, 119, 6, 0.35),
+        inset 0 2px 6px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 8px rgba(146, 64, 14, 0.15);
+    }
+    /* 左侧对话气泡 · 三角指向猫咪 */
+    .retro-bubble {
+      position: relative;
+      background: linear-gradient(160deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2px solid #FCD34D;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .retro-bubble::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: #FFFBEB;
+      border-top: 2px solid #FCD34D;
+      border-left: 2px solid #FCD34D;
+    }
+    /* 余额框琥珀高亮 */
+    .balance-box {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FCD34D 100%);
+      border: 2px solid #F59E0B;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .task-card {
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .task-card.selected {
+      border-color: #F97316 !important;
+      border-width: 3px !important;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FED7AA 100%) !important;
+      box-shadow:
+        0 8px 28px rgba(249, 115, 22, 0.32),
+        0 0 0 4px rgba(249, 115, 22, 0.18) !important;
+      transform: translateY(-2px);
+    }
+    .task-card.selected .task-check {
+      display: flex;
+    }
+    .task-check {
+      display: none;
+    }
+    .task-card.disabled { cursor: not-allowed; opacity: 0.55; pointer-events: none; }
+    .tab-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .tab-btn { transition: all 0.2s ease; }
+    .countdown-ring {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 100%);
+      border: 3px solid #F59E0B;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.2);
+    }
+    .redeem-card {
+      transition: all 0.2s ease;
+    }
+    .log-item:last-child { border-bottom: none; }
+    /* 输入框聚焦 */
+    .input-focus:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+    }
+    /* 3D 橘猫呼吸微动效 */
+    #pawn-cat {
+      animation: breathe 3.5s ease-in-out infinite;
+      position: relative;
+      z-index: 30;
+    }
+    /* 橘猫安全区：泡泡轨道不得侵入此区域 */
+    #cat-safe-zone {
+      position: relative;
+      z-index: 30;
+      isolation: isolate;
+    }
+    #cat-scene {
+      /* 为四角泡泡轨道预留空间 */
+      min-height: 260px;
+    }
+    #speech-bubbles {
+      z-index: 10;
+    }
+    /* 话语小泡泡 — 胶囊椭圆造型 + 磨砂质感 */
+    .speech-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      line-height: 1.25;
+      box-shadow:
+        0 2px 12px rgba(245, 158, 11, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    /* 泡泡轨道槽位 — 分布在猫咪外轮廓四角，不覆盖中央 */
+    .bubble-slot-tl { top: 6px;  left: 0;   right: auto; bottom: auto; }
+    .bubble-slot-tr { top: 6px;  right: 0;  left: auto; bottom: auto; }
+    .bubble-slot-bl { bottom: 6px; left: 0;  right: auto; top: auto; }
+    .bubble-slot-br { bottom: 6px; right: 0; left: auto; top: auto; }
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-5px) scale(1.02); }
+    }
+    /* 话语小泡泡浮动（与猫咪呼吸错开） */
+    @keyframes bubble-float-1 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(-2px, -5px); }
+    }
+    @keyframes bubble-float-2 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(2px, -4px); }
+    }
+    @keyframes bubble-float-3 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(-2px, 4px); }
+    }
+    @keyframes bubble-float-4 {
+      0%, 100% { transform: translate(0, 0); }
+      50%      { transform: translate(2px, 5px); }
+    }
+    .speech-bubble.float-1 { animation: bubble-float-1 4.2s ease-in-out infinite; }
+    .speech-bubble.float-2 { animation: bubble-float-2 3.6s ease-in-out infinite 0.4s; }
+    .speech-bubble.float-3 { animation: bubble-float-3 4.8s ease-in-out infinite 0.8s; }
+    .speech-bubble.float-4 { animation: bubble-float-4 3.9s ease-in-out infinite 1.2s; }
+    /* 泡泡破裂 */
+    @keyframes bubblePop {
+      to { transform: scale(1.3); opacity: 0; }
+    }
+    .speech-bubble.pop {
+      animation: bubblePop 200ms ease-out forwards !important;
+      pointer-events: none;
+    }
+    /* 泡泡重生淡入 */
+    @keyframes bubbleAppear {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .speech-bubble.appear {
+      animation: bubbleAppear 450ms ease-out both;
+    }
+    /* 主对话框文字滑落淡入 */
+    @keyframes dialogueSlideIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    #boss-dialogue.slide-in {
+      animation: dialogueSlideIn 0.45s ease-out both;
+    }
+    /* 余额浮动加减标签 */
+    .balance-float-tag {
+      position: absolute;
+      left: 100%;
+      top: -2px;
+      margin-left: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 1;
+      transform: translate(0, 0);
+      z-index: 10;
+    }
+    .balance-float-tag.earn {
+      transition: transform 1s ease-out, opacity 1s ease-out;
+    }
+    .balance-float-tag.spend {
+      transition: transform 1s ease-out, opacity 1s ease-out;
+    }
+    .balance-float-tag.earn.animate {
+      transform: translate(10px, -15px);
+      opacity: 0;
+    }
+    .balance-float-tag.spend.animate {
+      transform: translate(0, -18px);
+      opacity: 0;
+    }
+    /* 余额数字结算弹动 */
+    @keyframes balancePop {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.12); }
+      65%  { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    #balance.balance-pop {
+      animation: balancePop 0.45s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-amber-50/50 font-sans text-amber-950 antialiased">
+
+  <!-- 页面容器 -->
+  <div class="mx-auto max-w-6xl px-8 py-6">
+
+    <!-- ========== 顶部状态栏 ========== -->
+    <header class="mb-6 overflow-hidden rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-100/90 via-orange-50 to-amber-100/90 shadow-shop backdrop-blur-sm">
+      <div class="grid grid-cols-[auto_1fr_auto] items-center gap-6 px-8 py-5">
+
+        <!-- 左侧：Q 版橘猫头像 + 掌柜标签 -->
+        <div class="flex items-center gap-3">
+          <div class="cat-avatar-ring flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-4 ring-amber-100/80">
+            <i class="fa-solid fa-cat text-3xl text-amber-950/80 drop-shadow-sm"></i>
+          </div>
+          <span class="rounded-full border border-amber-300/80 bg-amber-50/90 px-3 py-1 text-sm font-medium tracking-wide text-amber-800 shadow-sm">
+            掌柜 · 当当
+          </span>
+        </div>
+
+        <!-- 中间：产品名 -->
+        <div class="text-center">
+          <h1 class="font-display text-3xl font-bold tracking-widest text-amber-900 drop-shadow-sm">
+            当当的时间当铺
+          </h1>
+          <p class="mt-0.5 text-xs tracking-[0.3em] text-amber-600/60">— 时间典当 · 休息兑换 —</p>
+        </div>
+
+        <!-- 右侧：时间币余额 -->
+        <div id="balance-box" class="balance-box rounded-2xl px-6 py-3">
+          <p class="whitespace-nowrap font-display text-xl font-bold text-amber-950">
+            🪙 我的币:
+            <span id="balance-wrap" class="relative mx-1 inline-block align-middle">
+              <span id="balance" class="inline-block min-w-[2ch] text-3xl font-extrabold text-orange-600">0</span>
+            </span>
+            时间币
+          </p>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ========== 主体双栏布局 ========== -->
+    <div class="mb-6 grid grid-cols-12 gap-6">
+
+      <!-- 左栏：橘猫老板对话区 -->
+      <aside class="col-span-4">
+        <div class="sticky top-6 flex min-h-[420px] flex-col overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-gradient-to-b from-amber-50 via-orange-50/60 to-amber-100/40 shadow-shop-lg">
+
+          <!-- 看板标题 -->
+          <div class="border-b border-amber-200/80 bg-amber-100/70 px-5 py-3">
+            <h2 class="flex items-center gap-2 font-display text-lg font-semibold text-amber-900">
+              <i class="fa-solid fa-store text-orange-500"></i>
+              橘猫掌柜台
+            </h2>
+          </div>
+
+          <!-- 橘猫形象 + 围绕式话语泡泡 + 主对话框 -->
+          <div class="flex flex-1 flex-col items-center px-5 pt-4 pb-5">
+            <!-- 3D 橘猫场景：外层轨道 + 中央安全区 -->
+            <div id="cat-scene" class="relative mx-auto mb-3 w-full max-w-[280px] px-2 py-2">
+              <!-- 泡泡轨道层（z-10，位于猫咪下层且仅占据四角） -->
+              <div id="speech-bubbles" class="pointer-events-none absolute inset-0 z-10"></div>
+              <!-- 猫咪安全区（z-30，泡泡严禁覆盖） -->
+              <div id="cat-safe-zone" class="relative z-30 mx-auto my-4 flex h-40 w-40 items-center justify-center">
+                <img
+                  src="cat.png"
+                  id="pawn-cat"
+                  alt="橘猫掌柜当当"
+                  class="mx-auto h-36 w-36 object-contain"
+                />
+                <span class="absolute -bottom-1 right-0 z-30 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-orange-600 shadow-sm ring-1 ring-amber-200 backdrop-blur-sm">
+                  营业中
+                </span>
+              </div>
+            </div>
+
+            <!-- 主对话框（泡泡破裂后文字滑落至此） -->
+            <div class="retro-bubble mt-2 w-full rounded-2xl px-5 pb-5 pt-6">
+              <p class="mb-1.5 font-display text-sm font-bold text-orange-600">
+                <i class="fa-solid fa-comment-dots mr-1"></i>橘猫当当：
+              </p>
+              <p id="boss-dialogue" class="text-base leading-relaxed text-amber-900/90">
+                客官，您这有多少分钟，打算当点啥？😼
+              </p>
+            </div>
+          </div>
+
+          <!-- 快捷提示 -->
+          <div class="mt-auto border-t border-amber-200/60 bg-amber-100/50 px-5 py-4">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-600/70">今日小贴士</p>
+            <ul class="space-y-2 text-sm text-amber-800/80">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-lightbulb mt-0.5 text-amber-500"></i>
+                <span>典当时间可换取时间币，1 分钟 = 1 币</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-star mt-0.5 text-orange-400"></i>
+                <span>时间币可在「兑换休息」中换取放松时光</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右栏：主功能区 -->
+      <main class="col-span-8">
+        <div class="overflow-hidden rounded-2xl border border-amber-200/80 bg-white/80 shadow-shop backdrop-blur-sm">
+
+          <!-- Tab 栏 -->
+          <nav class="flex gap-2 border-b border-amber-100 bg-amber-50/60 p-3" role="tablist">
+            <button
+              class="tab-btn btn-interactive active flex flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-amber-800 transition-all duration-200"
+              data-tab="pawn"
+              role="tab"
+              aria-selected="true"
+            >
+              <i class="fa-solid fa-hourglass-half"></i>
+              典当时间
+            </button>
+            <button
+              class="tab-btn btn-interactive flex flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-amber-800 transition-all duration-200"
+              data-tab="redeem"
+              role="tab"
+              aria-selected="false"
+            >
+              <i class="fa-solid fa-mug-saucer"></i>
+              兑换休息
+            </button>
+          </nav>
+
+          <!-- Tab 内容容器 -->
+          <div id="tab-content-wrap" class="relative">
+          <!-- Tab 内容：典当时间 -->
+          <section id="panel-pawn" class="tab-panel is-visible fade-in active p-6" role="tabpanel">
+            <div class="mb-5">
+              <h3 class="font-display text-xl font-bold text-amber-900">典当你的时间</h3>
+              <p class="mt-1 text-sm text-amber-700/70">输入碎片时长，匹配硬核自律任务，完成后领取时间币</p>
+            </div>
+
+            <!-- 时长输入 + 匹配任务 -->
+            <div id="pawn-input-area" class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+              <div class="flex items-center gap-3">
+                <input
+                  id="pawn-minutes"
+                  type="number"
+                  min="1"
+                  max="30"
+                  step="1"
+                  placeholder="输入你的碎片时长 (1-30分钟)"
+                  class="input-focus flex-1 rounded-lg border border-amber-200 bg-white px-4 py-2.5 text-amber-900 transition-all duration-200 placeholder:text-amber-400/70 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <button
+                  id="btn-match-tasks"
+                  class="btn-interactive shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:from-amber-600 hover:to-orange-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:transform-none disabled:hover:shadow-md"
+                >
+                  <i class="fa-solid fa-shuffle mr-1"></i>
+                  匹配任务
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 条随机任务卡片 -->
+            <div id="task-grid" class="mt-5 hidden grid grid-cols-2 gap-4"></div>
+
+            <!-- 开始典当 -->
+            <div id="start-pawn-area" class="mt-5 hidden text-center">
+              <button
+                id="btn-start-pawn"
+                class="btn-interactive rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 px-10 py-3 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-orange-600 hover:to-amber-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:transform-none"
+              >
+                <i class="fa-solid fa-play mr-2"></i>开始典当
+              </button>
+            </div>
+
+            <!-- 倒计时进行中 -->
+            <div id="pawn-active-area" class="mt-5 hidden">
+              <div class="countdown-ring mx-auto max-w-md rounded-2xl px-8 py-8 text-center">
+                <p class="mb-1 text-sm font-medium text-amber-700">典当进行中</p>
+                <p id="active-task-name" class="mb-4 text-sm text-amber-600/80"></p>
+                <div id="countdown-display" class="font-display text-6xl font-bold tracking-wider text-orange-600">00:00</div>
+                <p class="mt-2 text-xs text-amber-600/60">倒计时结束前请专注完成任务</p>
+                <button
+                  id="btn-complete-pawn"
+                  class="btn-interactive mt-6 rounded-xl border-2 border-orange-400 bg-white px-8 py-2.5 text-sm font-semibold text-orange-600 transition-all duration-200 hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700"
+                >
+                  <i class="fa-solid fa-circle-check mr-1"></i>我完成了
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 内容：兑换休息 -->
+          <section id="panel-redeem" class="tab-panel p-6" role="tabpanel">
+            <div class="mb-5">
+              <h3 class="font-display text-xl font-bold text-amber-900">兑换休息时光</h3>
+              <p class="mt-1 text-sm text-amber-700/70">用时间币换取合法摸鱼凭证，努力换来的快乐，不必有负罪感</p>
+            </div>
+
+            <div id="redeem-grid" class="grid grid-cols-2 gap-4 xl:grid-cols-3"></div>
+          </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========== 底部：最近的当铺记录 ========== -->
+    <footer class="overflow-hidden rounded-2xl border border-amber-200/80 bg-white/70 shadow-shop backdrop-blur-sm">
+      <div class="flex items-center justify-between border-b border-amber-100 bg-amber-50/60 px-8 py-4">
+        <h2 class="flex items-center gap-2 font-display text-xl font-semibold text-amber-900">
+          <i class="fa-solid fa-history text-amber-500"></i>
+          最近的当铺记录
+        </h2>
+        <span id="log-count" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">暂无记录</span>
+      </div>
+
+      <div id="log-list" class="record-scroll max-h-72 px-8 py-2">
+        <div id="log-empty" class="py-12 text-center text-amber-500/60">
+          <i class="fa-solid fa-inbox mb-3 block text-3xl"></i>
+          <p class="text-sm">暂无当铺记录</p>
+          <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，最近 5 条记录会显示在这里</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 页脚版权 -->
+    <p class="mt-4 text-center text-xs text-amber-600/50">
+      © 2026 当当时间当铺 · 橘猫老板陪你慢慢生活
+    </p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dangdang_pawnshop_data';
+    const LOG_DISPLAY_LIMIT = 5;
+
+    /* ========== 全局状态 ========== */
+    const state = {
+      balance: 0,
+      logs: []
+    };
+
+    /** 硬核长效自律任务池（25+ 条 · 学业/技能/健康/心理/社交/复盘） */
+    const TASK_POOL = [
+      '【学业】背诵 10 个大学英语六级/四级高频核心单词',
+      '【学业】沉浸式阅读专业课教材 10 页并做核心思维导图标注',
+      '【学业】连续无干扰自主闭环深度学习 30 分钟',
+      '【学业】独立完成 1 章高数/线代核心定理推导与例题精练',
+      '【学业】整理并默写 1 套专业核心公式体系（信号/模电/通信任选）',
+      '【学业】精读 1 篇 IEEE/ACM 论文摘要并输出 5 条批判性读后感',
+      '【学业】完成 1 套专业课历年真题限时仿真自测并订正错题',
+      '【学业】背诵并口头复述 1 章通信原理/数据结构核心概念框架',
+      '【技能】挑选一篇英文科技文献，练习口语/听力影子跟读 15 分钟',
+      '【技能】手写或在 IDE 中重构一段通信原理/算法核心底层代码逻辑',
+      '【技能】在 LeetCode 或相关平台上独立攻克 1 道算法经典题',
+      '【技能】用 Markdown 整理本周课程笔记并输出结构化知识卡片',
+      '【技能】完成 1 个 GitHub 小项目 commit，含清晰 README 说明',
+      '【技能】练习 30 分钟公开演讲/答辩表达，录音回放自我纠偏',
+      '【技能】搭建/调试 1 个小型实验仿真电路或通信链路模型',
+      '【健康】在操场或跑步机上有氧跑步/快走 3 公里（记录配速）',
+      '【健康】进行 30 分钟自重/器械抗阻力抗疲劳力量健身训练',
+      '【健康】靠墙端正站立 10 分钟或完成一组全身肌肉深层拉伸伸展',
+      '【健康】执行 HIIT 间歇训练 20 分钟（心率达标并记录）',
+      '【健康】严格控屏休息：远离屏幕做眼保健操 + 颈肩放松 15 分钟',
+      '【健康】营养均衡规划：记录今日三餐并评估蛋白质与水分摄入',
+      '【心理】15 分钟正念冥想，专注呼吸觉察并记录 3 个当下感受',
+      '【心理】写一封给未来自己的信，设定 30 天可量化的自律目标',
+      '【心理】Gratitude 感恩练习：写下 5 件今日值得感谢的具体小事',
+      '【心理】情绪日记：梳理 1 个近期压力源并写出 2 条可执行应对策略',
+      '【社交】给父母拨打 20 分钟长电话，分享近期生活与学习进展',
+      '【社交】与 1 位优秀同学/导师深度交流 20 分钟，请教学习策略',
+      '【社交】主动联系 1 位久未联系的好友，进行深度近况更新对话',
+      '【社交】参与 1 次高质量小组讨论并输出 3 条结构化观点',
+      '【复盘】撰写今日学习复盘日记，总结 3 个收获与 1 个待改进点',
+      '【复盘】用番茄钟法回顾本周时间分配，优化明日优先级清单',
+      '【复盘】整理桌面/数字工作区，建立可持续的文件归档体系',
+      '【复盘】对照学期目标做进度审计，更新里程碑与风险清单'
+    ];
+
+    const TASK_CATEGORY_ICONS = {
+      '【学业】': 'fa-graduation-cap',
+      '【技能】': 'fa-laptop-code',
+      '【健康】': 'fa-dumbbell',
+      '【心理】': 'fa-brain',
+      '【社交】': 'fa-user-group',
+      '【复盘】': 'fa-clipboard-list'
+    };
+
+    function getTaskIcon(taskText) {
+      for (const [prefix, icon] of Object.entries(TASK_CATEGORY_ICONS)) {
+        if (taskText.startsWith(prefix)) return icon;
+      }
+      return 'fa-star';
+    }
+
+    /** 兑换休息商品池（10 张卡片） */
+    const REDEEM_ITEMS = [
+      { id: 'film',       price: 5,  name: '5分钟追剧许可证',           icon: 'fa-film' },
+      { id: 'gamepad',    price: 10, name: '10分钟游戏摸鱼卡',          icon: 'fa-gamepad' },
+      { id: 'coffee',     price: 15, name: '20分钟自由放松额度',        icon: 'fa-coffee' },
+      { id: 'bolt',       price: 8,  name: 'B站鬼畜视频充电券',         icon: 'fa-bolt' },
+      { id: 'mobile',     price: 12, name: '畅快刷短视频15分钟',        icon: 'fa-mobile-screen' },
+      { id: 'cloud',      price: 6,  name: '无罪恶发呆放空10分钟',      icon: 'fa-cloud' },
+      { id: 'music',      price: 18, name: '专属网易云歌单续航15分钟',  icon: 'fa-music' },
+      { id: 'cookie',     price: 20, name: '盲盒式零食无罪享用券',      icon: 'fa-cookie-bite' },
+      { id: 'book',       price: 25, name: '痛快阅读漫画/小说30分钟',   icon: 'fa-book-open' },
+      { id: 'champagne',  price: 30, name: '全功能场景大放纵45分钟',    icon: 'fa-champagne-glasses' }
+    ];
+
+    /** 当前典当会话 */
+    let pawnSession = {
+      minutes: 0,
+      selectedTask: null,
+      matchedTasks: [],
+      timerId: null,
+      remainingSeconds: 0,
+      isLocked: false,
+      isActive: false
+    };
+
+    /* ========== DOM 引用 ========== */
+    const pawnMinutesInput = document.getElementById('pawn-minutes');
+    const btnMatchTasks = document.getElementById('btn-match-tasks');
+    const taskGrid = document.getElementById('task-grid');
+    const startPawnArea = document.getElementById('start-pawn-area');
+    const btnStartPawn = document.getElementById('btn-start-pawn');
+    const pawnActiveArea = document.getElementById('pawn-active-area');
+    const countdownDisplay = document.getElementById('countdown-display');
+    const activeTaskName = document.getElementById('active-task-name');
+    const btnCompletePawn = document.getElementById('btn-complete-pawn');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const redeemGrid = document.getElementById('redeem-grid');
+
+    /* ========== LocalStorage 持久化 ========== */
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          balance: state.balance,
+          logs: state.logs
+        }));
+      } catch (err) {
+        console.warn('saveData 失败:', err);
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (typeof data.balance === 'number' && !isNaN(data.balance)) {
+          state.balance = Math.max(0, Math.floor(data.balance));
+        }
+        if (Array.isArray(data.logs)) {
+          state.logs = data.logs.filter(log =>
+            log && typeof log.time === 'string' && typeof log.detail === 'string'
+          );
+        }
+        return true;
+      } catch (err) {
+        console.warn('loadData 失败:', err);
+        return false;
+      }
+    }
+
+    /* ========== 通用 UI 更新函数 ========== */
+
+    let displayedBalance = 0;
+    let balanceRafId = null;
+
+    /** 浮动 +/- 标签（赚取向右上方漂，消耗向上方漂） */
+    function showBalanceFloatTag(delta) {
+      const wrap = document.getElementById('balance-wrap');
+      if (!wrap || delta === 0) return;
+
+      const isEarn = delta > 0;
+      const tag = document.createElement('span');
+      tag.className = [
+        'balance-float-tag',
+        isEarn ? 'earn text-emerald-500' : 'spend text-rose-500',
+        'font-bold text-lg'
+      ].join(' ');
+      tag.textContent = `${isEarn ? '+' : ''}${Math.abs(delta)} 🪙`;
+      wrap.appendChild(tag);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => tag.classList.add('animate'));
+      });
+
+      const cleanup = () => { if (tag.parentNode) tag.remove(); };
+      tag.addEventListener('transitionend', cleanup, { once: true });
+      setTimeout(cleanup, 1100);
+    }
+
+    /** 数字平滑滚动插值（800ms，ease-out） */
+    function animateBalanceNumber(from, to, duration = 800) {
+      const el = document.getElementById('balance');
+      if (!el) return;
+
+      if (balanceRafId !== null) {
+        cancelAnimationFrame(balanceRafId);
+        balanceRafId = null;
+      }
+
+      const startTime = performance.now();
+      const diff = to - from;
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(from + diff * eased);
+        el.textContent = current;
+        displayedBalance = current;
+
+        if (progress < 1) {
+          balanceRafId = requestAnimationFrame(tick);
+        } else {
+          el.textContent = to;
+          displayedBalance = to;
+          balanceRafId = null;
+          triggerBalancePop();
+        }
+      }
+
+      balanceRafId = requestAnimationFrame(tick);
+    }
+
+    /** 结算锁定弹动反馈 */
+    function triggerBalancePop() {
+      const el = document.getElementById('balance');
+      if (!el) return;
+      el.classList.remove('balance-pop');
+      void el.offsetWidth;
+      el.classList.add('balance-pop');
+      el.addEventListener('animationend', () => el.classList.remove('balance-pop'), { once: true });
+    }
+
+    /**
+     * 更新余额 UI
+     * @param {number|undefined} previousBalance - 变动前的余额；不传则立即同步（用于初始化/加载存档）
+     * 注意：调用前 state.balance 必须已是最终值；saveData() 应在此之前完成
+     */
+    function updateBalanceUI(previousBalance) {
+      const el = document.getElementById('balance');
+      if (!el) return;
+
+      const newBalance = state.balance;
+
+      if (previousBalance === undefined) {
+        displayedBalance = newBalance;
+        el.textContent = newBalance;
+        return;
+      }
+
+      const delta = newBalance - previousBalance;
+      if (delta === 0) return;
+
+      showBalanceFloatTag(delta);
+      animateBalanceNumber(previousBalance, newBalance);
+    }
+
+    /* ========== 话语小泡泡系统 ========== */
+    const CHAT_BUBBLES = [
+      '今天当点啥？',
+      '好好专注哦',
+      '不准白嫖休息卡',
+      '学累了就去换张卡',
+      '看什么看，快去学习',
+      '1分钟也是爱~'
+    ];
+
+    const BUBBLE_SLOTS = [
+      { className: 'bubble-slot-tl', float: 'float-1' },
+      { className: 'bubble-slot-tr', float: 'float-2' },
+      { className: 'bubble-slot-bl', float: 'float-3' },
+      { className: 'bubble-slot-br', float: 'float-4' }
+    ];
+
+    const BUBBLE_COUNT = 3 + Math.floor(Math.random() * 2); // 3 或 4
+    let speechBubblePool = [];
+    let bubbleIdCounter = 0;
+
+    function pickRandomChat(exclude) {
+      const pool = CHAT_BUBBLES.filter(t => t !== exclude);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function pickRandomSlots(count) {
+      const indices = BUBBLE_SLOTS.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices.slice(0, count);
+    }
+
+    function createBubbleElement(text, slotIndex, withAppear) {
+      const slot = BUBBLE_SLOTS[slotIndex];
+      const id = ++bubbleIdCounter;
+      const el = document.createElement('div');
+      el.className = [
+        'speech-bubble',
+        slot.className,
+        'absolute z-10 cursor-pointer',
+        'rounded-full border border-white/50 bg-white/40',
+        'px-4 py-1.5 shadow-sm backdrop-blur-sm',
+        'text-center text-xs font-medium text-amber-900',
+        'whitespace-nowrap select-none',
+        withAppear ? 'appear' : slot.float
+      ].filter(Boolean).join(' ');
+      el.dataset.bubbleId = id;
+      el.textContent = text;
+      return { id, slotIndex, text, element: el };
+    }
+
+    function initSpeechBubbles() {
+      const container = document.getElementById('speech-bubbles');
+      if (!container) return;
+      container.innerHTML = '';
+      speechBubblePool = [];
+      const slots = pickRandomSlots(BUBBLE_COUNT);
+      const usedTexts = [];
+      slots.forEach(slotIndex => {
+        let text = pickRandomChat();
+        while (usedTexts.includes(text)) text = pickRandomChat();
+        usedTexts.push(text);
+        const bubble = createBubbleElement(text, slotIndex, false);
+        container.appendChild(bubble.element);
+        speechBubblePool.push(bubble);
+      });
+    }
+
+    function getAvailableSlot(excludeSlotIndex) {
+      const used = new Set(speechBubblePool.map(b => b.slotIndex));
+      const free = BUBBLE_SLOTS.map((_, i) => i).filter(i => i !== excludeSlotIndex && !used.has(i));
+      if (free.length) return free[Math.floor(Math.random() * free.length)];
+      return Math.floor(Math.random() * BUBBLE_SLOTS.length);
+    }
+
+    function spawnBubbleAfterPop(vacatedSlotIndex) {
+      const container = document.getElementById('speech-bubbles');
+      if (!container) return;
+      const slotIndex = getAvailableSlot(vacatedSlotIndex);
+      const text = pickRandomChat();
+      const bubble = createBubbleElement(text, slotIndex, true);
+      container.appendChild(bubble.element);
+      speechBubblePool.push(bubble);
+      bubble.element.addEventListener('animationend', (e) => {
+        if (e.animationName === 'bubbleAppear') {
+          bubble.element.classList.remove('appear');
+          bubble.element.classList.add(BUBBLE_SLOTS[slotIndex].float);
+        }
+      }, { once: true });
+    }
+
+    function setDialogueText(text) {
+      const el = document.getElementById('boss-dialogue');
+      if (!el) return;
+      el.textContent = text;
+    }
+
+    function animateDialogueText(text) {
+      const el = document.getElementById('boss-dialogue');
+      if (!el) return;
+      el.classList.remove('slide-in');
+      void el.offsetWidth;
+      el.textContent = text;
+      el.classList.add('slide-in');
+      el.addEventListener('animationend', () => el.classList.remove('slide-in'), { once: true });
+    }
+
+    /** 更新橘猫主对话（泡泡破裂 → 文字滑落 → 补新泡泡） */
+    function updateBossDialogue(text, immediate) {
+      if (immediate) {
+        setDialogueText(text);
+        return;
+      }
+
+      const container = document.getElementById('speech-bubbles');
+      const visible = speechBubblePool.filter(b => b.element.parentNode && !b.element.classList.contains('pop'));
+
+      if (!container || visible.length === 0) {
+        animateDialogueText(text);
+        return;
+      }
+
+      const target = visible[Math.floor(Math.random() * visible.length)];
+      const vacatedSlot = target.slotIndex;
+
+      target.element.classList.remove('float-1', 'float-2', 'float-3', 'float-4');
+      target.element.classList.add('pop');
+
+      animateDialogueText(text);
+
+      target.element.addEventListener('animationend', (e) => {
+        if (e.animationName !== 'bubblePop') return;
+        target.element.remove();
+        speechBubblePool = speechBubblePool.filter(b => b.id !== target.id);
+        setTimeout(() => spawnBubbleAfterPop(vacatedSlot), 500);
+      }, { once: true });
+    }
+
+    function formatDateTime(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      const h = String(date.getHours()).padStart(2, '0');
+      const min = String(date.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${d} ${h}:${min}`;
+    }
+
+    function updateLogsUI() {
+      const listEl = document.getElementById('log-list');
+      const countEl = document.getElementById('log-count');
+      if (!listEl) return;
+
+      const total = state.logs.length;
+      const recent = state.logs.slice(0, LOG_DISPLAY_LIMIT);
+
+      if (countEl) {
+        countEl.textContent = total === 0
+          ? '暂无记录'
+          : total <= LOG_DISPLAY_LIMIT
+            ? `共 ${total} 条`
+            : `共 ${total} 条 · 显示最近 ${LOG_DISPLAY_LIMIT} 条`;
+      }
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div id="log-empty" class="py-12 text-center text-amber-500/60">
+            <i class="fa-solid fa-inbox mb-3 block text-3xl"></i>
+            <p class="text-sm">暂无当铺记录</p>
+            <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，最近 5 条记录会显示在这里</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = recent.map(log => {
+        const isRedeem = log.type === 'redeem';
+        const iconBg = isRedeem ? 'bg-red-100' : 'bg-green-100';
+        const iconColor = isRedeem ? 'text-red-500' : 'text-green-600';
+        const icon = isRedeem ? 'fa-mug-saucer' : 'fa-hourglass-half';
+        const changeColor = isRedeem ? 'text-red-500' : 'text-green-600';
+        const typeLabel = isRedeem ? '兑换出账' : '典当入账';
+
+        return `
+          <div class="log-item flex items-center gap-4 border-b border-amber-100/80 py-4 transition hover:bg-amber-50/40">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${iconBg} ${iconColor} shadow-sm" title="${typeLabel}">
+              <i class="fa-solid ${icon} text-lg"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-amber-900">${log.detail}</p>
+              <p class="mt-0.5 text-xs text-amber-600/70">${log.time}</p>
+            </div>
+            <span class="shrink-0 font-display text-base font-bold ${changeColor}">${log.change}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function formatCountdown(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /* ========== 页面锁定 / 解锁 ========== */
+
+    function lockPawnUI() {
+      pawnSession.isLocked = true;
+      pawnMinutesInput.disabled = true;
+      btnMatchTasks.disabled = true;
+      btnStartPawn.disabled = true;
+      tabBtns.forEach(btn => { btn.disabled = true; });
+      document.querySelectorAll('.task-card').forEach(card => card.classList.add('disabled'));
+    }
+
+    function unlockPawnUI() {
+      pawnSession.isLocked = false;
+      pawnMinutesInput.disabled = false;
+      btnMatchTasks.disabled = false;
+      btnStartPawn.disabled = false;
+      tabBtns.forEach(btn => { btn.disabled = false; });
+      resetPawnPanel();
+    }
+
+    function resetPawnPanel() {
+      pawnSession.selectedTask = null;
+      pawnSession.matchedTasks = [];
+      taskGrid.classList.add('hidden');
+      taskGrid.innerHTML = '';
+      startPawnArea.classList.add('hidden');
+      pawnActiveArea.classList.add('hidden');
+    }
+
+    /* ========== 时长校验 ========== */
+
+    function getValidMinutes() {
+      const raw = pawnMinutesInput.value.trim();
+      if (raw === '') return null;
+      const num = parseInt(raw, 10);
+      if (isNaN(num) || num < 1 || num > 30) return null;
+      return num;
+    }
+
+    function clampMinutesInput() {
+      let val = parseInt(pawnMinutesInput.value, 10);
+      if (pawnMinutesInput.value === '' || isNaN(val)) return;
+      if (val < 1) val = 1;
+      if (val > 30) val = 30;
+      pawnMinutesInput.value = val;
+    }
+
+    /* ========== 任务匹配与选择 ========== */
+
+    function pickRandomTasks(count) {
+      const shuffled = [...TASK_POOL].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count);
+    }
+
+    function renderTaskCards(tasks) {
+      taskGrid.innerHTML = tasks.map((task, i) => `
+        <div class="task-card card-interactive relative rounded-xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/50 p-5 transition-all duration-200" data-index="${i}">
+          <div class="task-check absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-sm text-white shadow-md">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-orange-100 text-orange-500 transition-colors duration-200">
+            <i class="fa-solid ${getTaskIcon(task)} text-lg"></i>
+          </div>
+          <h4 class="pr-6 text-sm font-semibold leading-snug text-amber-900">${task}</h4>
+          <p class="mt-2 text-xs text-amber-600/60">点击选择此任务</p>
+        </div>
+      `).join('');
+
+      taskGrid.querySelectorAll('.task-card').forEach(card => {
+        card.addEventListener('click', () => selectTask(parseInt(card.dataset.index, 10)));
+      });
+    }
+
+    function selectTask(index) {
+      if (pawnSession.isLocked) return;
+      pawnSession.selectedTask = pawnSession.matchedTasks[index];
+      taskGrid.querySelectorAll('.task-card').forEach((card, i) => {
+        const isSelected = i === index;
+        card.classList.toggle('selected', isSelected);
+        card.classList.toggle('ring-2', isSelected);
+        card.classList.toggle('ring-orange-500', isSelected);
+      });
+      startPawnArea.classList.remove('hidden');
+    }
+
+    function handleMatchTasks() {
+      if (pawnSession.isLocked) return;
+      const minutes = getValidMinutes();
+      if (minutes === null) {
+        updateBossDialogue('客官，请输入 1 到 30 之间的整数分钟数哦～😼');
+        pawnMinutesInput.focus();
+        return;
+      }
+      pawnSession.minutes = minutes;
+      pawnSession.selectedTask = null;
+      pawnSession.matchedTasks = pickRandomTasks(4);
+      renderTaskCards(pawnSession.matchedTasks);
+      taskGrid.classList.remove('hidden');
+      startPawnArea.classList.add('hidden');
+      updateBossDialogue(`为您抽了 4 个活儿，挑一个顺眼的，${minutes} 分钟搞定就结币！`);
+    }
+
+    /* ========== 倒计时与结算 ========== */
+
+    function startCountdown() {
+      pawnSession.remainingSeconds = pawnSession.minutes * 60;
+      pawnSession.isActive = true;
+      countdownDisplay.textContent = formatCountdown(pawnSession.remainingSeconds);
+      activeTaskName.textContent = `当前任务：${pawnSession.selectedTask}`;
+
+      taskGrid.classList.add('hidden');
+      startPawnArea.classList.add('hidden');
+      pawnActiveArea.classList.remove('hidden');
+
+      lockPawnUI();
+      updateBossDialogue(`好嘞！这 ${pawnSession.minutes} 分钟的活，干完就给你结币，加油哦～`);
+
+      pawnSession.timerId = setInterval(() => {
+        pawnSession.remainingSeconds -= 1;
+        if (pawnSession.remainingSeconds <= 0) {
+          countdownDisplay.textContent = '00:00';
+          settlePawn();
+          return;
+        }
+        countdownDisplay.textContent = formatCountdown(pawnSession.remainingSeconds);
+      }, 1000);
+    }
+
+    function settlePawn() {
+      if (!pawnSession.isActive) return;
+      pawnSession.isActive = false;
+
+      if (pawnSession.timerId !== null) {
+        clearInterval(pawnSession.timerId);
+        pawnSession.timerId = null;
+      }
+
+      const minutes = pawnSession.minutes;
+      const now = new Date();
+      const prevBalance = state.balance;
+      state.balance += minutes;
+      state.logs.unshift({
+        type: 'pawn',
+        time: formatDateTime(now),
+        detail: `典当 ${minutes} 分钟，获得 ${minutes} 币`,
+        change: `+${minutes} 币`
+      });
+
+      saveData();
+      updateBalanceUI(prevBalance);
+      updateLogsUI();
+      updateBossDialogue(`不错不错！给您结 ${minutes} 币，您收好咯～🎉`);
+
+      pawnActiveArea.classList.add('hidden');
+      unlockPawnUI();
+      pawnSession.minutes = 0;
+      pawnSession.selectedTask = null;
+    }
+
+    function handleStartPawn() {
+      if (pawnSession.isLocked) return;
+      if (!pawnSession.selectedTask) {
+        updateBossDialogue('先选一条任务嘛，别急着开工～😼');
+        return;
+      }
+      startCountdown();
+    }
+
+    /* ========== 兑换休息 ========== */
+
+    function renderRedeemCards() {
+      redeemGrid.innerHTML = REDEEM_ITEMS.map(item => `
+        <div class="redeem-card card-interactive flex flex-col rounded-xl border-2 border-amber-200 bg-gradient-to-br from-amber-50/90 to-white p-5 transition-all duration-200">
+          <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-100 text-xl text-orange-500 transition-colors duration-200">
+            <i class="fa-solid ${item.icon}"></i>
+          </div>
+          <h4 class="flex-1 font-semibold leading-snug text-amber-900">${item.name}</h4>
+          <p class="mt-2 font-display text-lg font-bold text-orange-600">🪙 ${item.price} 时间币</p>
+          <button
+            class="btn-redeem btn-interactive mt-4 w-full rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:from-amber-600 hover:to-orange-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:transform-none"
+            data-id="${item.id}"
+          >
+            立即兑换
+          </button>
+        </div>
+      `).join('');
+
+      redeemGrid.querySelectorAll('.btn-redeem').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = REDEEM_ITEMS.find(i => i.id === btn.dataset.id);
+          if (item) handleRedeem(item);
+        });
+      });
+    }
+
+    function handleRedeem(item) {
+      if (pawnSession.isLocked) return;
+
+      if (state.balance < item.price) {
+        updateBossDialogue('客官，您的币不够哦，再多当几分钟攒攒吧～😿');
+        return;
+      }
+
+      const prevBalance = state.balance;
+      state.balance -= item.price;
+      const now = new Date();
+      state.logs.unshift({
+        type: 'redeem',
+        time: formatDateTime(now),
+        detail: `兑换了 ${item.name}`,
+        change: `-${item.price} 币`
+      });
+
+      saveData();
+      updateBalanceUI(prevBalance);
+      updateLogsUI();
+      updateBossDialogue('兑换成功！这是你的合法摸鱼凭证，现在可以安心玩啦。这是你用努力换来的快乐，不用有负罪感哦😼');
+    }
+
+    /* ========== Tab 切换（淡入淡出） ========== */
+    const bossDialogues = {
+      pawn: '客官，您这有多少分钟，打算当点啥？😼',
+      redeem: '攒了不少币了吧？来换点休息，本掌柜给你泡杯茶～☕'
+    };
+
+    function switchTab(target) {
+      if (pawnSession.isLocked) return;
+
+      const nextPanel = document.getElementById('panel-' + target);
+      const currentPanel = document.querySelector('.tab-panel.active');
+      if (!nextPanel || currentPanel === nextPanel) return;
+
+      tabBtns.forEach(b => {
+        const isActive = b.dataset.tab === target;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', isActive);
+      });
+
+      if (currentPanel) {
+        currentPanel.classList.remove('fade-in');
+        currentPanel.classList.add('fade-out');
+        setTimeout(() => {
+          currentPanel.classList.remove('active', 'fade-out', 'is-visible');
+          nextPanel.classList.add('is-visible');
+          requestAnimationFrame(() => {
+            nextPanel.classList.add('active', 'fade-in');
+          });
+        }, 250);
+      } else {
+        nextPanel.classList.add('is-visible', 'active', 'fade-in');
+      }
+
+      updateBossDialogue(bossDialogues[target]);
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* ========== 事件绑定 ========== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+
+      initSpeechBubbles();
+      renderRedeemCards();
+      updateBalanceUI();
+      updateLogsUI();
+      updateBossDialogue('客官，您这有多少分钟，打算当点啥？😼', true);
+
+      pawnMinutesInput.addEventListener('input', clampMinutesInput);
+      pawnMinutesInput.addEventListener('blur', clampMinutesInput);
+      pawnMinutesInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleMatchTasks();
+        }
+      });
+      btnMatchTasks.addEventListener('click', handleMatchTasks);
+      btnStartPawn.addEventListener('click', handleStartPawn);
+      btnCompletePawn.addEventListener('click', settlePawn);
+    });
+  </script>
+</body>
+</html>
