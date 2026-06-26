@@ -100,9 +100,22 @@
     .card-interactive:not(.disabled):active {
       transform: translateY(-1px) scale(0.99);
     }
+    .record-scroll {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #FCD34D #FEF3C7;
+      pointer-events: auto;
+    }
     .record-scroll::-webkit-scrollbar { width: 6px; }
     .record-scroll::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 3px; }
-    .record-scroll::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 3px; }
+    .record-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.45);
+      border-radius: 3px;
+      transition: background 0.2s ease;
+    }
+    .record-scroll:hover::-webkit-scrollbar-thumb { background: #F59E0B; }
     /* 顶部 Q 版橘猫头像 · 复古圆形底 */
     .cat-avatar-ring {
       background: radial-gradient(circle at 35% 30%, #FDE68A 0%, #F59E0B 55%, #D97706 100%);
@@ -305,11 +318,13 @@
     <header class="mb-6 overflow-hidden rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-100/90 via-orange-50 to-amber-100/90 shadow-shop backdrop-blur-sm">
       <div class="grid grid-cols-[auto_1fr_auto] items-center gap-6 px-8 py-5">
 
-        <!-- 左侧：Q 版橘猫头像 + 掌柜标签 -->
-        <div class="flex items-center gap-3">
-          <div class="cat-avatar-ring flex h-16 w-16 shrink-0 items-center justify-center rounded-full ring-4 ring-amber-100/80">
-            <i class="fa-solid fa-cat text-3xl text-amber-950/80 drop-shadow-sm"></i>
-          </div>
+        <!-- 左侧：徽章 + 掌柜标签 -->
+        <div class="flex items-center space-x-3">
+          <img
+            src="huizhang.png"
+            alt="徽章"
+            class="h-12 w-12 shrink-0 object-contain"
+          />
           <span class="rounded-full border border-amber-300/80 bg-amber-50/90 px-3 py-1 text-sm font-medium tracking-wide text-amber-800 shadow-sm">
             掌柜 · 当当
           </span>
@@ -502,8 +517,8 @@
     </div>
 
     <!-- ========== 底部：最近的当铺记录 ========== -->
-    <footer class="overflow-hidden rounded-2xl border border-amber-200/80 bg-white/70 shadow-shop backdrop-blur-sm">
-      <div class="flex items-center justify-between border-b border-amber-100 bg-amber-50/60 px-8 py-4">
+    <footer class="relative z-0 rounded-2xl border border-amber-200/80 bg-white/70 shadow-shop backdrop-blur-sm">
+      <div class="flex shrink-0 items-center justify-between border-b border-amber-100 bg-amber-50/60 px-8 py-4">
         <h2 class="flex items-center gap-2 font-display text-xl font-semibold text-amber-900">
           <i class="fa-solid fa-history text-amber-500"></i>
           最近的当铺记录
@@ -511,11 +526,17 @@
         <span id="log-count" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">暂无记录</span>
       </div>
 
-      <div id="log-list" class="record-scroll max-h-72 px-8 py-2">
+      <div
+        id="log-list"
+        class="record-scroll relative z-10 max-h-64 overflow-y-auto overscroll-y-contain px-8 py-2"
+        tabindex="0"
+        role="log"
+        aria-label="当铺历史记录"
+      >
         <div id="log-empty" class="py-12 text-center text-amber-500/60">
           <i class="fa-solid fa-inbox mb-3 block text-3xl"></i>
           <p class="text-sm">暂无当铺记录</p>
-          <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，最近 5 条记录会显示在这里</p>
+          <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，记录会显示在这里，可滚轮浏览</p>
         </div>
       </div>
     </footer>
@@ -528,7 +549,7 @@
 
   <script>
     const STORAGE_KEY = 'dangdang_pawnshop_data';
-    const LOG_DISPLAY_LIMIT = 5;
+    const LOG_DISPLAY_LIMIT = 50;
 
     /* ========== 全局状态 ========== */
     const state = {
@@ -536,41 +557,179 @@
       logs: []
     };
 
-    /** 硬核长效自律任务池（25+ 条 · 学业/技能/健康/心理/社交/复盘） */
-    const TASK_POOL = [
-      '【学业】背诵 10 个大学英语六级/四级高频核心单词',
-      '【学业】沉浸式阅读专业课教材 10 页并做核心思维导图标注',
-      '【学业】连续无干扰自主闭环深度学习 30 分钟',
-      '【学业】独立完成 1 章高数/线代核心定理推导与例题精练',
-      '【学业】整理并默写 1 套专业核心公式体系（信号/模电/通信任选）',
-      '【学业】精读 1 篇 IEEE/ACM 论文摘要并输出 5 条批判性读后感',
-      '【学业】完成 1 套专业课历年真题限时仿真自测并订正错题',
-      '【学业】背诵并口头复述 1 章通信原理/数据结构核心概念框架',
-      '【技能】挑选一篇英文科技文献，练习口语/听力影子跟读 15 分钟',
-      '【技能】手写或在 IDE 中重构一段通信原理/算法核心底层代码逻辑',
-      '【技能】在 LeetCode 或相关平台上独立攻克 1 道算法经典题',
-      '【技能】用 Markdown 整理本周课程笔记并输出结构化知识卡片',
-      '【技能】完成 1 个 GitHub 小项目 commit，含清晰 README 说明',
-      '【技能】练习 30 分钟公开演讲/答辩表达，录音回放自我纠偏',
-      '【技能】搭建/调试 1 个小型实验仿真电路或通信链路模型',
-      '【健康】在操场或跑步机上有氧跑步/快走 3 公里（记录配速）',
-      '【健康】进行 30 分钟自重/器械抗阻力抗疲劳力量健身训练',
-      '【健康】靠墙端正站立 10 分钟或完成一组全身肌肉深层拉伸伸展',
-      '【健康】执行 HIIT 间歇训练 20 分钟（心率达标并记录）',
-      '【健康】严格控屏休息：远离屏幕做眼保健操 + 颈肩放松 15 分钟',
-      '【健康】营养均衡规划：记录今日三餐并评估蛋白质与水分摄入',
-      '【心理】15 分钟正念冥想，专注呼吸觉察并记录 3 个当下感受',
-      '【心理】写一封给未来自己的信，设定 30 天可量化的自律目标',
-      '【心理】Gratitude 感恩练习：写下 5 件今日值得感谢的具体小事',
-      '【心理】情绪日记：梳理 1 个近期压力源并写出 2 条可执行应对策略',
-      '【社交】给父母拨打 20 分钟长电话，分享近期生活与学习进展',
-      '【社交】与 1 位优秀同学/导师深度交流 20 分钟，请教学习策略',
-      '【社交】主动联系 1 位久未联系的好友，进行深度近况更新对话',
-      '【社交】参与 1 次高质量小组讨论并输出 3 条结构化观点',
-      '【复盘】撰写今日学习复盘日记，总结 3 个收获与 1 个待改进点',
-      '【复盘】用番茄钟法回顾本周时间分配，优化明日优先级清单',
-      '【复盘】整理桌面/数字工作区，建立可持续的文件归档体系',
-      '【复盘】对照学期目标做进度审计，更新里程碑与风险清单'
+    /**
+     * 区间化任务库 · 6 区间 × 20 任务 = 120 条
+     * 原则：有多少时间，干多少事情（5 分钟一跨度）
+     */
+    const TASK_INTERVALS = [
+      {
+        id: 'tier1',
+        label: '区间一：1-5分钟 · 微习惯与高频微复盘',
+        min: 1,
+        max: 5,
+        tasks: [
+          '【护眼】远眺窗外绿色植物或闭眼做眼球放松操 2 分钟',
+          '【整理】快速清理书桌上的杂物，将文具归位',
+          '【技能】在小卡片上默写 3 个今天刚学的信号与系统核心公式',
+          '【学业】快速翻阅本节课前 3 页 PPT，标记 2 个不懂的关键词',
+          '【健康】起身站立做 10 次标准深蹲，激活下肢血液循环',
+          '【复盘】用 30 秒回顾刚才 25 分钟番茄钟的最大收获',
+          '【心理】闭眼深呼吸 5 次，默念一条今日积极自我暗示',
+          '【整理】将手机桌面与学习文件夹各删除 3 个冗余图标/文件',
+          '【技能】用快捷键在 IDE 中完成一次代码格式化与缩进对齐',
+          '【学业】口头快读 1 页英语四级核心词汇表，圈出 2 个生词',
+          '【健康】做 1 组颈肩拉伸（左右各 3 次），缓解屏幕疲劳',
+          '【管理】在便签上写下今日 3 件最重要的事，贴于显示器旁',
+          '【技能】检查实验台示波器探头接地与同步状态，记录 1 条注意事项',
+          '【复盘】打开日历扫视明日课表，标记 1 项需提前准备的事项',
+          '【学业】精读考研/考公动机信中的 1 句话，标出最有力的表达',
+          '【整理】清空浏览器多余标签页，将有价值链接存入书签夹',
+          '【心理】用 3 句话写完今日学习日记的开头，建立记录惯性',
+          '【技能】制作 2 张闪卡：调制方式定义 + 典型应用场景',
+          '【健康】平板支撑 1 分钟，激活核心肌群与专注力',
+          '【复盘】对照坐姿检查清单，纠正含胸驼背与屏幕距离'
+        ]
+      },
+      {
+        id: 'tier2',
+        label: '区间二：6-10分钟 · 短时高凝聚专注',
+        min: 6,
+        max: 10,
+        tasks: [
+          '【学业】高效背诵 5 个大学英语六级核心词汇并造句',
+          '【管理】列出接下来 3 小时的高优先级任务清单（TODO List）',
+          '【心理】进行 8 分钟正念呼吸，清空大脑无用信息碎片',
+          '【学业】完成 3 道电路分析节点电压法基础题并核对步骤',
+          '【学业】整理线性代数某一章 5 条核心定理到一页速记纸',
+          '【技能】跟读 1 段 5 分钟英语日常听力，提炼 1 句主旨',
+          '【管理】拆解本周 3 个学习目标并分配可执行时间段',
+          '【技能】练习 Git 基础操作：add / commit / push 完成 1 次提交',
+          '【学业】订正昨日作业前 5 道错题，标注错误根因类型',
+          '【学业】限时 8 分钟刷 1 套高数/信号期末卷中的傅里叶变换小题',
+          '【技能】朗读 1 篇英文论文摘要 2 遍，提升学术口语流畅度',
+          '【健康】完成 6 分钟自重训练（俯卧撑/靠墙静蹲任选组合）',
+          '【心理】模拟 3 分钟课堂汇报开场白，录音回放自我纠偏',
+          '【复盘】写下今日 3 个做得好的点 + 1 个待改进点',
+          '【学业】回顾上一节课课件，用 3 句话总结核心知识点',
+          '【心理】完成 7 分钟感恩日记：列出 3 件值得感谢的具体小事',
+          '【技能】更新 GitHub 个人主页 README 的项目简介与技能标签',
+          '【社交】给实验搭档发消息确认进度，8 分钟内完成简短对齐',
+          '【整理】将本周课程资料按科目归档到对应文件夹并命名规范',
+          '【健康】远离屏幕做 8 分钟眼保健操 + 颈肩放松组合'
+        ]
+      },
+      {
+        id: 'tier3',
+        label: '区间三：11-15分钟 · 微型技能锤炼与巩固',
+        min: 11,
+        max: 15,
+        tasks: [
+          '【技能】阅读一篇英文科技文献摘要，进行 15 分钟影子跟读',
+          '【学业】复盘并重温昨天做错的电路分析/数学期末真题',
+          '【健康】靠墙端正站立 10 分钟，调整久坐带来的含胸驼背',
+          '【学业】观看 15 分钟专业课录播，结构化笔记提炼 3 个要点',
+          '【技能】在 Python/C 中实现 1 个小函数模块并完成 3 组单元测试',
+          '【学业】完成 1 组 CET-6 口语话题 10 分钟跟读与复述',
+          '【技能】LeetCode 数组专题：限时完成 5 道 Easy 题并总结套路',
+          '【学业】将信号与系统笔记重写为思维导图分支（至少 8 个节点）',
+          '【技能】动态规划入门：完成 2 道经典入门题并手写状态转移方程',
+          '【学业】整理实验报告错误日志，12 分钟内完成 3 处关键修订',
+          '【技能】听 1 段英语新闻/播客，写下 5 个关键词并口头复述',
+          '【健康】完成 11 分钟瑜伽/拉伸序列，重点放松肩颈与腰背',
+          '【学业】精读考研英语阅读 1 篇，标注 5 处长难句结构',
+          '【技能】数字逻辑：完成 1 组真值表与卡诺图化简练习',
+          '【复盘】回顾最近 1 次 Git 提交，写清变更说明与影响范围',
+          '【社交】参与小组讨论后续：12 分钟内整理 3 条可执行结论',
+          '【心理】写下 1 个近期焦虑源，并列出 2 条可立即执行的应对策略',
+          '【技能】练习 5 分钟手写速记，提升课堂笔记清晰度与速度',
+          '【学业】用 MATLAB/Python 绘制 1 组典型信号波形并标注参数',
+          '【管理】对照课表规划明日学习块，完成 12 分钟时间块分配表'
+        ]
+      },
+      {
+        id: 'tier4',
+        label: '区间四：16-20分钟 · 中度结构化输入',
+        min: 16,
+        max: 20,
+        tasks: [
+          '【学业】沉浸式阅读专业课教材 5 页并提炼出核心概念',
+          '【技能】在 IDE 中手写或重构一段通信/算法底层核心逻辑',
+          '【健康】完成一组 15 分钟全身肌肉深层拉伸与抗疲劳放松',
+          '【学业】无干扰推导 2 道傅里叶/拉普拉斯变换相关习题',
+          '【技能】精听 1 段 15 分钟科技播客并完成影子跟读',
+          '【学业】根据教材第 2 章内容绘制完整章节思维导图框架',
+          '【学业】限时 17 分钟重做 1 套数学期中卷错题并分类订正',
+          '【技能】实现 1 种排序或查找算法，并用 3 组数据验证正确性',
+          '【技能】Multisim 电路仿真：搭建并调试 1 个基础放大电路',
+          '【学业】完成 1 篇 150 词英语科技主题小短文写作',
+          '【复盘】Review 本周编程作业代码，重构 1 处可读性较差模块',
+          '【健康】16 分钟 HIIT 循环（开合跳/高抬腿/波比跳各 1 组）',
+          '【技能】模拟 10 分钟课堂答辩开场 + 核心论点陈述',
+          '【技能】整理 MATLAB Simulink 5 个模块并排查连线错误',
+          '【学业】文献检索：阅读 3 篇摘要并写出 200 字综述开头',
+          '【社交】给父母/家人 18 分钟电话，汇报近期学习进展与计划',
+          '【学业】对比分析 3 种通信调制方案的优缺点与应用场景',
+          '【复盘】整理专业课错题本，18 分钟内攻克 5 个知识盲区',
+          '【心理】19 分钟情绪日记：梳理压力源 + 写下 2 条缓解方案',
+          '【管理】更新本学期里程碑看板，标记已完成与滞后项各 3 条'
+        ]
+      },
+      {
+        id: 'tier5',
+        label: '区间五：21-25分钟 · 标准番茄钟深度沉浸',
+        min: 21,
+        max: 25,
+        tasks: [
+          '【学业】连续无干扰自主闭环深度推导 1 个复杂的物理/工程公式',
+          '【健康】进行 20 分钟自重抗阻力（如下蹲、俯卧撑）力量训练',
+          '【技能】在 LeetCode 上独立攻克并跑通 1 道经典数据结构/算法题',
+          '【学业】沉浸式深读专业课教材 8 页，每页写 1 条摘要批注',
+          '【学业】完成实验报告数据分析与图表绘制核心章节（约 23 分钟）',
+          '【技能】20 分钟英语精读：解析 3 个长难句并翻译全文大意',
+          '【技能】系统设计入门：22 分钟完成 1 道开放型架构思考题',
+          '【技能】LeetCode 中等题专项：完成 5 道树/图相关题目',
+          '【技能】连续编码 25 分钟，实现 1 个小管理系统 CRUD 模块',
+          '【学业】考研英语阅读 1 篇 + 5 道长难句翻译与语法拆解',
+          '【健康】22 分钟有氧快走/爬楼梯，记录心率与体感强度',
+          '【学业】专业课历年真题大题：完成 1 道并做错因分析与变式练习',
+          '【技能】独立完成 1 次实验电路焊接与信号测试并记录数据',
+          '【技能】24 分钟结构化演讲练习：模拟答辩问答 3 轮',
+          '【心理】20 分钟正念冥想 + 情绪日记，梳理近期压力与对策',
+          '【社交】团队项目推进：25 分钟内分工并提交 1 个模块 commit',
+          '【学业】精读 1 篇英文学术论文 Method 部分并写出 4 个质疑点',
+          '【复盘】对照周计划审计进度，更新下周 5 项优先行动',
+          '【技能】完成 1 次代码 Review：优化命名、注释与异常处理',
+          '【健康】21 分钟核心+下肢训练循环（平板/臀桥/弓步各 2 组）'
+        ]
+      },
+      {
+        id: 'tier6',
+        label: '区间六：26-30分钟 · 极限深度专注与高产出',
+        min: 26,
+        max: 30,
+        tasks: [
+          '【学业】完成一整节专业课网课视频的观看并输出核心思维导图',
+          '【健康】换上运动鞋，在操场或跑步机上有氧跑步 3 公里',
+          '【情感】给父母打一个高质长电话，分享近期校园生活与规划',
+          '【学业】限时 28 分钟完成 1 套专业课历年真题仿真自测并订正',
+          '【技能】实验全流程：28 分钟完成电路搭建、数据采集与初步分析',
+          '【社交】与导师/优秀学长 27 分钟深度交流，请教学习方法与规划',
+          '【技能】LeetCode 中等题：独立 AC 1 题并撰写复杂度分析',
+          '【学业】论文/课程报告写作：30 分钟内完成 1 个完整章节初稿',
+          '【健康】26 分钟 HIIT 或节奏跑，记录配速与恢复心率',
+          '【复盘】整理本学期笔记，28 分钟内输出 10 张可复习知识卡片',
+          '【技能】30 分钟结构化答辩模拟：完成开场+问答+总结全流程',
+          '【学业】精读 1 篇专业英文文献并写出 400 字结构化读后感',
+          '【社交】与 1 位久未联系的好友 27 分钟深度对话，更新近况与目标',
+          '【管理】审计本周时间分配，量化输出并制定下周改进方案',
+          '【学业】信号与系统/数字信号处理：1 章核心例题限时强化训练',
+          '【技能】即兴演讲 26 分钟：给定题目完成 3 分钟演讲并录音复盘',
+          '【整理】深度整理数字+物理工作区，建立可持续归档体系（30 分钟）',
+          '【心理】写一封给 30 天后自己的信，设定可量化自律目标与检验标准',
+          '【技能】完成 1 个 GitHub 小功能开发：含 README 与 1 次规范 commit',
+          '【健康】29 分钟综合训练：力量 15 分钟 + 拉伸 14 分钟恢复'
+        ]
+      }
     ];
 
     const TASK_CATEGORY_ICONS = {
@@ -579,7 +738,11 @@
       '【健康】': 'fa-dumbbell',
       '【心理】': 'fa-brain',
       '【社交】': 'fa-user-group',
-      '【复盘】': 'fa-clipboard-list'
+      '【复盘】': 'fa-clipboard-list',
+      '【护眼】': 'fa-eye',
+      '【整理】': 'fa-box-open',
+      '【管理】': 'fa-list-check',
+      '【情感】': 'fa-heart'
     };
 
     function getTaskIcon(taskText) {
@@ -928,7 +1091,7 @@
           <div id="log-empty" class="py-12 text-center text-amber-500/60">
             <i class="fa-solid fa-inbox mb-3 block text-3xl"></i>
             <p class="text-sm">暂无当铺记录</p>
-            <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，最近 5 条记录会显示在这里</p>
+            <p class="mt-1 text-xs text-amber-400/80">完成典当或兑换后，记录会显示在这里，可滚轮浏览</p>
           </div>`;
         return;
       }
@@ -1008,11 +1171,36 @@
       pawnMinutesInput.value = val;
     }
 
-    /* ========== 任务匹配与选择 ========== */
+    /* ========== 区间匹配与任务抽取 ========== */
 
-    function pickRandomTasks(count) {
-      const shuffled = [...TASK_POOL].sort(() => Math.random() - 0.5);
-      return shuffled.slice(0, count);
+    /** 根据输入分钟数定位所属区间（1-30） */
+    function getIntervalForMinutes(minutes) {
+      return TASK_INTERVALS.find(interval => minutes >= interval.min && minutes <= interval.max) || null;
+    }
+
+    /** Fisher-Yates 洗牌，保证均匀随机 */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /** 从指定区间的 20 个任务中随机抽取 count 条（默认 4） */
+    function pickRandomTasksForMinutes(minutes, count = 4) {
+      const interval = getIntervalForMinutes(minutes);
+      if (!interval) return { interval: null, tasks: [] };
+      const tasks = shuffleArray(interval.tasks).slice(0, count);
+      return { interval, tasks };
+    }
+
+    function resetMatchInput(message) {
+      resetPawnPanel();
+      pawnMinutesInput.value = '';
+      if (message) updateBossDialogue(message);
+      pawnMinutesInput.focus();
     }
 
     function renderTaskCards(tasks) {
@@ -1048,19 +1236,34 @@
 
     function handleMatchTasks() {
       if (pawnSession.isLocked) return;
-      const minutes = getValidMinutes();
-      if (minutes === null) {
-        updateBossDialogue('客官，请输入 1 到 30 之间的整数分钟数哦～😼');
-        pawnMinutesInput.focus();
+
+      const raw = pawnMinutesInput.value.trim();
+      if (raw === '') {
+        resetMatchInput('客官，请先输入 1 到 30 之间的整数分钟数哦～😼');
         return;
       }
-      pawnSession.minutes = minutes;
+
+      const num = parseInt(raw, 10);
+      if (isNaN(num) || num < 1 || num > 30) {
+        resetMatchInput('输入无效！请在 1-30 分钟范围内重新输入，本掌柜只收整分钟～😿');
+        return;
+      }
+
+      const { interval, tasks } = pickRandomTasksForMinutes(num, 4);
+      if (!interval || tasks.length === 0) {
+        resetMatchInput('区间匹配失败，请重新输入 1 到 30 之间的分钟数～😼');
+        return;
+      }
+
+      pawnSession.minutes = num;
       pawnSession.selectedTask = null;
-      pawnSession.matchedTasks = pickRandomTasks(4);
+      pawnSession.matchedTasks = tasks;
       renderTaskCards(pawnSession.matchedTasks);
       taskGrid.classList.remove('hidden');
       startPawnArea.classList.add('hidden');
-      updateBossDialogue(`为您抽了 4 个活儿，挑一个顺眼的，${minutes} 分钟搞定就结币！`);
+      updateBossDialogue(
+        `${num} 分钟落在「${interval.label}」。已从该区间 20 个任务中为您抽 4 个，挑一个，${num} 分钟搞定就结币！`
+      );
     }
 
     /* ========== 倒计时与结算 ========== */
